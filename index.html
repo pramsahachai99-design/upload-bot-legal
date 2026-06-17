@@ -5,17 +5,19 @@
   <title>upload-bot</title>
   <style>
     body { font-family: monospace; background: #111; color: #eee; padding: 40px; }
-    #code-box {
+    .code-box {
       display: none;
       background: #1a1a1a;
-      border: 3px solid #00ff88;
       border-radius: 12px;
       padding: 40px;
       margin: 40px 0;
       text-align: center;
     }
-    #code-box h2 { color: #00ff88; font-size: 28px; margin-bottom: 20px; }
-    #code-value {
+    #fb-code-box { border: 3px solid #00ff88; }
+    #ig-code-box { border: 3px solid #e1306c; }
+    #fb-code-box h2 { color: #00ff88; font-size: 28px; margin-bottom: 20px; }
+    #ig-code-box h2 { color: #e1306c; font-size: 28px; margin-bottom: 20px; }
+    .code-value {
       font-size: 22px;
       font-weight: bold;
       color: #ffff00;
@@ -25,18 +27,21 @@
       word-break: break-all;
       letter-spacing: 1px;
     }
-    #copy-btn {
+    .copy-btn {
       margin-top: 20px;
       padding: 12px 32px;
       font-size: 18px;
-      background: #00ff88;
-      color: #000;
       border: none;
       border-radius: 8px;
       cursor: pointer;
     }
-    #copy-btn:hover { background: #00cc66; }
-    #copied-msg { color: #00ff88; margin-top: 10px; font-size: 18px; }
+    #fb-copy-btn { background: #00ff88; color: #000; }
+    #fb-copy-btn:hover { background: #00cc66; }
+    #ig-copy-btn { background: #e1306c; color: #fff; }
+    #ig-copy-btn:hover { background: #c1245a; }
+    .copied-msg { margin-top: 10px; font-size: 18px; }
+    #fb-copied-msg { color: #00ff88; }
+    #ig-copied-msg { color: #e1306c; }
     .links { margin-top: 40px; }
     .links a { color: #88aaff; margin-right: 20px; }
   </style>
@@ -46,11 +51,19 @@
   <p style="color:#888;font-size:14px">Video Scheduling Tool for Creators</p>
   <p style="color:#aaa">Schedule and automatically publish short-form videos to TikTok, YouTube, and Facebook.</p>
 
-  <div id="code-box">
+  <div id="fb-code-box" class="code-box">
     <h2>✅ Facebook Authorization Code</h2>
-    <div id="code-value"></div>
-    <button id="copy-btn" onclick="copyCode()">📋 Copy Code</button>
-    <div id="copied-msg"></div>
+    <div id="fb-code-value" class="code-value"></div>
+    <button id="fb-copy-btn" class="copy-btn" onclick="copyCode('fb')">📋 Copy Code</button>
+    <div id="fb-copied-msg" class="copied-msg"></div>
+    <p style="color:#aaa;margin-top:20px">Authorization complete. You can close this tab.</p>
+  </div>
+
+  <div id="ig-code-box" class="code-box">
+    <h2>✅ Instagram Authorization Code</h2>
+    <div id="ig-code-value" class="code-value"></div>
+    <button id="ig-copy-btn" class="copy-btn" onclick="copyCode('ig')">📋 Copy Code</button>
+    <div id="ig-copied-msg" class="copied-msg"></div>
     <p style="color:#aaa;margin-top:20px">Authorization complete. You can close this tab.</p>
   </div>
 
@@ -63,20 +76,21 @@
     (function() {
       var params = new URLSearchParams(window.location.search);
       var code = params.get('code');
-      if (code) {
-        var box = document.getElementById('code-box');
-        var val = document.getElementById('code-value');
-        box.style.display = 'block';
-        val.textContent = code;
-        document.title = 'CODE: ' + code.slice(0, 20);
-      }
+      if (!code) return;
+      var platform = params.get('platform');
+      var isInstagram = platform === 'instagram';
+      var prefix = isInstagram ? 'ig' : 'fb';
+      document.getElementById(prefix + '-code-box').style.display = 'block';
+      document.getElementById(prefix + '-code-value').textContent = code;
+      document.title = 'CODE: ' + code.slice(0, 20);
     })();
 
-    function copyCode() {
-      var code = document.getElementById('code-value').textContent;
+    function copyCode(prefix) {
+      var code = document.getElementById(prefix + '-code-value').textContent;
       navigator.clipboard.writeText(code).then(function() {
-        document.getElementById('copied-msg').textContent = '✓ Copied!';
-        setTimeout(function(){ document.getElementById('copied-msg').textContent = ''; }, 2000);
+        var msg = document.getElementById(prefix + '-copied-msg');
+        msg.textContent = '✓ Copied!';
+        setTimeout(function(){ msg.textContent = ''; }, 2000);
       });
     }
   </script>
